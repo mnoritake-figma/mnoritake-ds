@@ -1,7 +1,8 @@
 {
   "codeConnect": {
     "include": [
-      "code-connect/**/*.figma.ts"
+      "code-connect/components/**/*.figma.ts",
+      "code-connect/icons/*.figma.batch.json"
     ],
     "language": "swift",
     "label": "SwiftUI"
