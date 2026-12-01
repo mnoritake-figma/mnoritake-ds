@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -34,7 +41,7 @@ const p3 = String(instance.getBoolean("Has Shortcut"));
 const p4 = swiftString(instance.getString("Label"));
 const p5 = swiftString(instance.getString("Description"));
 const p6 = instance.getEnum("State", {"Default": ".`default`", "Hover": ".`hover`", "Disabled": ".`disabled`"});
-const nested = figma.properties.children(["Menu Shortcut"]);
+const nested = nestedChildren(["Menu Shortcut"]);
 export default {
  id: "PulseMenuItem",
  imports: ["import SwiftUI", "import PulseDS"],
@@ -47,6 +54,7 @@ export default {
     description: ${p5},
     state: ${p6},
     children: AnyView(VStack(alignment: .leading) { ${nested} })
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

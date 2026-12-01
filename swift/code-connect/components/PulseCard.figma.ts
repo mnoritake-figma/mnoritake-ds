@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -36,7 +43,7 @@ const p5 = slot("Body2");
 const p6 = instance.getEnum("Asset Type", {"Icon": ".`icon`", "Image": ".`image`"});
 const p7 = instance.getEnum("Variant", {"Stroke": ".`stroke`", "Default": ".`default`"});
 const p8 = instance.getEnum("Direction", {"Horizontal": ".`horizontal`", "Vertical": ".`vertical`"});
-const nested = figma.properties.children(["Button Group"]);
+const nested = nestedChildren(["Button Group"]);
 const t0 = swiftString(instance.findText("Title").textContent);
 const t1 = swiftString(instance.findText("Body text for whatever you’d like to say. Add main takeaway points, quotes, anecdotes, or even a very very short story.").textContent);
 export default {
@@ -54,6 +61,7 @@ export default {
     direction: ${p8},
     children: AnyView(VStack(alignment: .leading) { ${nested} }),
     textContent: [${t0}, ${t1}]
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -28,7 +35,7 @@ function slot(name: string) {
 }
 
 const p0 = slot("Block");
-const nested = figma.properties.children(["Menu", "Plus circle", "Search", "Avatar"]);
+const nested = nestedChildren(["Menu", "Plus circle", "Search", "Avatar"]);
 const t0 = swiftString(instance.findText("Flippy chats").textContent);
 const t1 = swiftString(instance.findText("Chats").textContent);
 const t2 = swiftString(instance.findText("Analog Clock React app").textContent);
@@ -44,6 +51,7 @@ export default {
     block: AnyView(VStack(alignment: .leading) { ${p0} }),
     children: AnyView(VStack(alignment: .leading) { ${nested} }),
     textContent: [${t0}, ${t1}, ${t2}, ${t3}, ${t4}, ${t5}, ${t6}, ${t7}]
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

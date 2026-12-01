@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -27,7 +34,7 @@ function slot(name: string) {
  return result;
 }
 
-const nested = figma.properties.children(["Figma"]);
+const nested = nestedChildren(["Figma"]);
 const t0 = swiftString(instance.findText("Sure. Here is a Typescript code block for your Analog Clock project. It is built using React, and uses the local time for London, England as standard. Let me know if you would like to make any refinements to the code.").textContent);
 export default {
  id: "PulseAIChatChatResponse",
@@ -35,6 +42,7 @@ export default {
  example: figma.code`PulseAIChatChatResponse(
     children: AnyView(VStack(alignment: .leading) { ${nested} }),
     textContent: [${t0}]
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

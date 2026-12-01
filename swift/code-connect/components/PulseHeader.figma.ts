@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -29,7 +36,7 @@ function slot(name: string) {
 
 const p0 = instance.getEnum("Platform", {"Desktop": ".`desktop`", "Mobile": ".`mobile`"});
 const p1 = instance.getEnum("State", {"Open": ".`open`", "Default": ".`default`"});
-const nested = figma.properties.children(["Navigation Pill List", "Header Auth", "Icon Button"]);
+const nested = nestedChildren(["Navigation Pill List", "Header Auth", "Icon Button"]);
 export default {
  id: "PulseHeader",
  imports: ["import SwiftUI", "import PulseDS"],
@@ -37,6 +44,7 @@ export default {
     platform: ${p0},
     state: ${p1},
     children: AnyView(VStack(alignment: .leading) { ${nested} })
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

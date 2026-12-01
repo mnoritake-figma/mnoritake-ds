@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -30,7 +37,7 @@ function slot(name: string) {
 const p0 = String(instance.getBoolean("Button Start"));
 const p1 = String(instance.getBoolean("Button End"));
 const p2 = instance.getEnum("Align", {"Justify": ".`justify`", "Start": ".`start`", "End": ".`end`", "Center": ".`center`", "Stack": ".`stack`"});
-const nested = figma.properties.children(["Button"]);
+const nested = nestedChildren(["Button"]);
 export default {
  id: "PulseButtonGroup",
  imports: ["import SwiftUI", "import PulseDS"],
@@ -39,6 +46,7 @@ export default {
     buttonEnd: ${p1},
     align: ${p2},
     children: AnyView(VStack(alignment: .leading) { ${nested} })
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

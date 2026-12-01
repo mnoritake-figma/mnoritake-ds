@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -35,7 +42,7 @@ const p4 = swiftString(instance.getString("Title"));
 const p5 = swiftString(instance.getString("Body"));
 const p6 = slot("Title2");
 const p7 = instance.getEnum("Variant", {"Message": ".`message`", "Alert": ".`alert`"});
-const nested = figma.properties.children(["Info", "Button", "Icon Button", "Icon Button Danger"]);
+const nested = nestedChildren(["Info", "Button", "Icon Button", "Icon Button Danger"]);
 const t0 = swiftString(instance.findText("Title").textContent);
 const t1 = swiftString(instance.findText("Body text.").textContent);
 export default {
@@ -52,6 +59,7 @@ export default {
     variant: ${p7},
     children: AnyView(VStack(alignment: .leading) { ${nested} }),
     textContent: [${t0}, ${t1}]
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

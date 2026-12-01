@@ -8,6 +8,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -32,7 +39,7 @@ const p1 = swiftString(instance.getString("Number"));
 const p2 = slot("Avatars");
 const p3 = slot("Avatars2");
 const p4 = instance.getEnum("Spacing", {"Overlap": ".`overlap`", "Spaced": ".`spaced`"});
-const nested = figma.properties.children(["Avatar"]);
+const nested = nestedChildren(["Avatar"]);
 export default {
  id: "PulseAvatarGroup",
  imports: ["import SwiftUI", "import PulseDS"],
@@ -43,6 +50,7 @@ export default {
     avatars2: AnyView(VStack(alignment: .leading) { ${p3} }),
     spacing: ${p4},
     children: AnyView(VStack(alignment: .leading) { ${nested} })
- )`,
+ )
+`,
  metadata: { nestable: true }
 }

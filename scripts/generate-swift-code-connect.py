@@ -21,6 +21,13 @@ function swiftString(text: string) {
  return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   .replace(/[\u0000-\u001f\u007f]/g, c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
+function nestedChildren(names: string[]) {
+ let rendered = figma.code``;
+ for (const node of instance.findConnectedInstances(n => names.includes(n.name))) {
+  if (node.type === "INSTANCE") rendered = figma.code`${rendered}\n${node.executeTemplate().example}`;
+ }
+ return rendered;
+}
 function swapped(name: string) {
  const node = instance.getInstanceSwap(name);
  return node?.type === "INSTANCE" ? node.executeTemplate().example : figma.code`EmptyView()`;
@@ -70,7 +77,7 @@ for nid,d in contexts.items():
  native=d['name'] in ['Button','Button Danger','Icon Button','Icon Button Danger','Input Field','Textarea Field','Select Field','Search','Switch Field','Checkbox Field','Radio Field','Slider Field','Date Picker Field','Date Input Field','Calendar Month Field','Calendar Year Field','Navigation Button','Navigation Pill','Calendar Button','Pagination Next','Pagination Previous','Pagination Page','Tab','Tag','Tag Toggle','Avatar','Accordion Item'] or (d['name'].startswith('Text') and d['name'] not in ['Text List','Text Link List'])
  if native:child_names=[]
  if child_names:
-  extract.append(f'const nested = figma.properties.children({js(child_names)});')
+  extract.append(f'const nested = nestedChildren({js(child_names)});')
   args.append('children: AnyView(VStack(alignment: .leading) { ${nested} })')
  # Free text without a component property can still be overridden in an instance.
  texts=[n for n in ds if n['type']=='TEXT' and not n.get('references',{}).get('characters')]
@@ -82,7 +89,7 @@ for nid,d in contexts.items():
  if name=='PulseText':params[0]=params[0].replace('`text`:', '_ text:');args[0]=args[0].replace('text: ','')
  body='\n'.join(['import SwiftUI','',f'/// SwiftUI reference counterpart of Figma {d["name"]} ({nid}).',f'public struct {name}: View {{',*enums,'    private let properties: [String: String]','    private let slots: [String: AnyView]','    private let children: AnyView','    private let textContent: [String]','    private let action: () -> Void','    public init('+', '.join(params)+') {','        self.properties = ['+(', '.join(dicts) if dicts else ':')+']','        self.slots = ['+(', '.join(slots) if slots else ':')+']','        self.children = children','        self.textContent = textContent','        self.action = action','    }','    public var body: some View {',f'        PulseReferenceView(name: {q(d["name"])}, properties: properties, slots: slots, children: children, textContent: textContent, action: action)','    }','}',''])
  sp='swift/Sources/PulseDS/Generated/'+name+'.swift';write(sp,body)
- template=f'// url=https://www.figma.com/design/KvZojcUkOfHSSBIixVHjbg?node-id={nid.replace(":","-")}\n// source={SOURCE}{sp}\n// component={name}\nimport figma from "figma"\nconst instance = figma.selectedInstance;\n'+helper+'\n'+'\n'.join(extract)+'\nexport default {\n'+f' id: {js(name)},\n imports: ["import SwiftUI", "import PulseDS"],\n example: figma.code`{name}(\n    '+',\n    '.join(args)+'\n )`,\n metadata: { nestable: true }\n}\n'
+ template=f'// url=https://www.figma.com/design/KvZojcUkOfHSSBIixVHjbg?node-id={nid.replace(":","-")}\n// source={SOURCE}{sp}\n// component={name}\nimport figma from "figma"\nconst instance = figma.selectedInstance;\n'+helper+'\n'+'\n'.join(extract)+'\nexport default {\n'+f' id: {js(name)},\n imports: ["import SwiftUI", "import PulseDS"],\n example: figma.code`{name}(\n    '+',\n    '.join(args)+'\n )\n`,\n metadata: { nestable: true }\n}\n'
  tp='swift/code-connect/components/'+name+'.figma.ts';write(tp,template)
  coverage.append({'nodeId':nid,'name':d['name'],'component':name,'source':sp,'template':tp,'properties':[{k:v for k,v in p.items() if k!='key'} for p in props],'nestedComponentNames':child_names})
 # Icons: reuse the existing repository's vector geometry, never substitute unrelated SF Symbols.
