@@ -105,6 +105,9 @@
       "<FIGMA_TEXT_TEXT>": "https://www.figma.com/design/KvZojcUkOfHSSBIixVHjbg?node-id=7-890",
       "<FIGMA_TOOLTIP_TOOLTIP>": "https://www.figma.com/design/KvZojcUkOfHSSBIixVHjbg?node-id=7-931",
       "<FIGMA_BUTTONS_ICON_BUTTON_DANGER>": "https://www.figma.com/design/KvZojcUkOfHSSBIixVHjbg?node-id=20-66"
-    }
+    },
+    "exclude": [
+      "swift/**"
+    ]
   }
 }
